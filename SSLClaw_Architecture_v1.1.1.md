@@ -1,9 +1,9 @@
-# SSLClaw v1.3 架构清单
+# SSLClaw v1.1.1 架构清单
 
 ## 一、项目基本信息
 
 - 仓库：DiskClaw/SSLClaw，分支 master
-- 版本：v1.3
+- 版本：v1.1.1
 - 语言：C++ (Win32 API)，无第三方框架依赖
 - 编译：MSBuild v145 平台工具集（VS18: `C:\Program Files\Microsoft Visual Studio\18\Community\`）
 - GitHub Actions：.github/workflows/build.yml，tag v* 触发编译+发布
@@ -209,14 +209,14 @@ struct RenewalRecord {
 
 ### 未解决 BUG
 
-- 无已知未解决 BUG（状态栏 IP 显示已在 v1.3 修复：改用 `GetAdaptersAddresses`，移除了 `gethostbyname` 备用方案，中文字符串已正确显示）
+- 无已知未解决 BUG（状态栏 IP 显示已在 v1.1.1 修复：改用 `GetAdaptersAddresses`，移除了 `gethostbyname` 备用方案，中文字符串已正确显示）
 
 ## 九、版本历史要点
 
 - v1.0：基础证书申请功能
 - v1.1：增加续签系统、DNS-01 支持
 - v1.2：修复续签崩溃（临界区初始化）
-- v1.3：
+- v1.1.1：
   - 新增正式/测试环境切换按钮
   - 修复 EnterCriticalSection 崩溃（静态初始化临界区）
   - 修复状态栏卡住
