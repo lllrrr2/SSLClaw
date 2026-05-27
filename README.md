@@ -39,7 +39,7 @@ Windows SSL 证书管理工具，基于 ACME 协议自动申请和续签 Let's E
 
 ## 编译
 
-Visual Studio 打开 `SSLClaw.sln`，Release x64 编译。
+Visual Studio 打开 SSLClaw.sln，Release x64 编译。
 
 ## 技术栈
 
