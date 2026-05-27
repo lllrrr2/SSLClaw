@@ -1,5 +1,6 @@
 ﻿// ssl_renewal.cpp - 续签系统
 #include "ssl_core.h"
+#include "ssl_ui.h"
 #include "ssl_keyfmt.h"
 #include <set>
 #include <algorithm>
@@ -7,55 +8,19 @@
 #include <tlhelp32.h>
 #include <vector>
 
-extern void Log(const wchar_t* fmt, ...);
-extern void LoadDnsConfigForDomain(const std::wstring& domain);
-extern void SaveDnsConfigForDomain(const std::wstring& domain);
-extern void SendNotificationEmail(const std::wstring& subject, const std::wstring& body, const std::wstring& saveDir, const std::wstring& iniPath);
-extern int g_DnsProvider;
-extern HWND g_RenewWnd;
-extern std::wstring g_DnsApiId;
-extern std::wstring g_DnsApiSecret;
-extern std::wstring g_SaveDir;
-extern std::wstring g_IniPath;
-extern bool DnsPreValidateAuthoritative(const std::wstring& queryName, const std::wstring& expectedValue, int maxRetries, int retryInterval);
-extern std::wstring DnsFindZone(int provider, const std::wstring& apiId, const std::wstring& apiSecret,
-    const std::wstring& recordName, std::wstring& outZone, std::wstring& outSubDomain);
-extern std::wstring DnsCreateTxtRecord(int provider, const std::wstring& apiId, const std::wstring& apiSecret,
-    const std::wstring& domain, const std::wstring& subDomain, const std::wstring& value);
-extern std::wstring DnsDeleteTxtRecord(int provider, const std::wstring& apiId, const std::wstring& apiSecret,
-    const std::wstring& domain, const std::wstring& subDomain);
+// 以下声明未在头文件中，保留 extern
 extern bool SavePFX(BCRYPT_KEY_HANDLE dk, const std::string& certPem, const std::wstring& pfxPath);
 extern bool WriteFileAtomic(const std::string& path, const std::string& content);
 extern bool IsPort80Free();
 extern bool StartTempHttpServer(const std::string& token, const std::string& keyAuth);
 extern void StopTempHttpServer();
-extern void SetStatus(const wchar_t* t);
-extern void SafeSetStatus(const wchar_t* t);
-
-extern BCRYPT_KEY_HANDLE g_AccKey;
-extern std::string g_AccPubB64, g_AccExpB64;
-extern std::string g_AccURL;
 extern std::string g_AcmeNonce;
+extern std::wstring g_LogFilePath;
+extern std::wstring g_WebRoot;
+extern bool g_Running;
+extern HANDLE g_hDnsReady;
+extern CRITICAL_SECTION g_cs;
 
-extern bool LoadAccountKey(const std::string& path);
-extern bool MakeAccountKey();
-extern bool ExtractPublicKey();
-extern void SavePKEY(const std::string& path);
-extern std::string AccThumbprint();
-extern std::vector<BYTE> BuildCSR(const std::string& domain, BCRYPT_KEY_HANDLE key, const std::vector<std::string>* extraSans);
-extern std::string AcmePost(const std::string& urlStr, const std::string& payload, std::string& nonce, bool useJWK, std::string* outLocation, DWORD* outStatus);
-extern std::string HttpJson(const wchar_t* url, const wchar_t* method, const char* body, int bodyLen, std::string* outNonce, std::string* outLocation, DWORD* outStatusCode);
-extern std::string JsonStr(const std::string& json, const char* key);
-extern std::string Sha256B64(const std::string& data);
-extern std::string B64Url(const std::vector<BYTE>& d);
-extern std::string B64UrlS(const std::string& s);
-extern std::string W2A(const std::wstring& w);
-extern std::wstring A2W(const std::string& a);
-extern bool WriteFileAtomic(const std::string& path, const std::string& content);
-extern const wchar_t* GetAcmeDirectory();
-extern HWND g_hCAEnv;
-extern int g_CAIndex;
-extern HWND g_hWnd;
 #define WM_LOG_MSG (WM_USER + 0x201)
 
 // ── 后台续签线程全局状态 ──
@@ -193,7 +158,7 @@ int FindRenewalByDomain(const std::vector<RenewalRecord>& records, const std::ws
     return -1;
 }
 
-std::wstring GetRenewalIniPathPublic() { return GetRenewalIniPath(); }
+// GetRenewalIniPathPublic 已删除，GetRenewalIniPath 保持 static 仅供内部使用
 
 // 将 FILETIME 转 wstring
 static std::wstring FtToStr(const FILETIME& ft) {
@@ -433,7 +398,7 @@ bool PerformRenewal(RenewalRecord& record, bool* pSkipped = nullptr) {
         return false;
     }
     if (pSkipped) *pSkipped = false;
-    LogRenewal(L"\n===== 开始续签: %s =====", record.domain.c_str());
+    LogRenewal(L"\n--- 开始续签: %s ---", record.domain.c_str());
 
     extern int g_CAEnvIndex;
     g_CAIndex = g_CAEnvIndex;

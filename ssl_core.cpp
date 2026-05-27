@@ -1,6 +1,7 @@
-// ssl_core.cpp - SSL 证书核心（精简版：仅全局状态 + 交互式申请线程）
+﻿// ssl_core.cpp - SSL 证书核心（精简版：仅全局状态 + 交互式申请线程）
 // 其他功能已拆分到独立模块
 #include "ssl_core.h"
+#include "ssl_ui.h"
 #include "ssl_keyfmt.h"
 
 // 链接库
@@ -19,39 +20,19 @@
 #define WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_3 0x00002000
 #endif
 
-// ── 外部模块函数声明 ──
-extern bool LoadAccountKey(const std::string& path);
-extern bool MakeAccountKey();
-extern bool ExtractPublicKey();
-extern void SavePKEY(const std::string& path);
-extern std::string AccThumbprint();
-extern std::vector<BYTE> BuildCSR(const std::string& domain, BCRYPT_KEY_HANDLE key, const std::vector<std::string>* extraSans);
-extern std::string AcmePost(const std::string& urlStr, const std::string& payload, std::string& nonce, bool useJWK, std::string* outLocation, DWORD* outStatus);
-extern std::string HttpJson(const wchar_t* url, const wchar_t* method, const char* body, int bodyLen, std::string* outNonce, std::string* outLocation, DWORD* outStatusCode);
-extern std::string JsonStr(const std::string& json, const char* key);
-extern std::string B64UrlS(const std::string& s);
-extern std::string B64Pem(const std::vector<BYTE>& d);
-extern std::string W2A(const std::wstring& w);
-extern std::wstring A2W(const std::string& a);
-extern std::string Sha256B64(const std::string& data);
+// ── 外部模块函数声明（未在头文件中的） ──
 extern bool WriteFileAtomic(const std::string& path, const std::string& content);
 extern bool IsPort80Free();
 extern bool StartTempHttpServer(const std::string& token, const std::string& keyAuth);
 extern void StopTempHttpServer();
 
-// DNS API 模块
+// DNS API 模块（DnsCreateTxtRecord 等已在 ssl_core.h 声明）
 extern bool DnsTxtExists(const std::wstring& queryName);
-extern std::wstring DnsCreateTxtRecord(int provider, const std::wstring& apiId, const std::wstring& apiSecret, const std::wstring& domain, const std::wstring& subDomain, const std::wstring& value);
-extern std::wstring DnsDeleteTxtRecord(int provider, const std::wstring& apiId, const std::wstring& apiSecret, const std::wstring& domain, const std::wstring& subDomain);
-extern std::wstring DnsFindZone(int provider, const std::wstring& apiId, const std::wstring& apiSecret, const std::wstring& recordName, std::wstring& outZone, std::wstring& outSubDomain);
 
-// 部署模块
+// 部署模块（SavePFX 未在头文件中声明）
 extern bool SavePFX(BCRYPT_KEY_HANDLE dk, const std::string& certPem, const std::wstring& pfxPath);
 
-// 续签模块
-extern void SendNotificationEmail(const std::wstring& subject, const std::wstring& body, const std::wstring& saveDir, const std::wstring& iniPath);
-extern void SaveRenewalRecord(const RenewalRecord& rec);
-extern bool DnsPreValidateAuthoritative(const std::wstring& queryName, const std::wstring& expectedValue, int maxRetries, int retryInterval);
+// 续签模块（SendNotificationEmail、DnsPreValidateAuthoritative 已在 ssl_core.h）
 
 // 全局状态
 extern void Log(const wchar_t* fmt, ...);
@@ -87,20 +68,8 @@ const wchar_t* GetAccountKeySuffix() {
 }
 
 // ── 证书申请线程（UI 驱动） ──
-extern void SetStatus(const wchar_t* t);
-extern void SafeSetStatus(const wchar_t* t);
-extern void SafeEnableWindow(HWND h, BOOL enable);
-extern void SafeSetWindowText(HWND h, const wchar_t* t);
-extern HWND g_hWnd;
-extern HWND g_hDomain, g_hEmail, g_hSaveDirEdit, g_hServer, g_hBtnApply, g_hVerifyMode, g_hDaysEdit;
-extern HWND g_hWildcard;
-extern HWND g_hCAEnv;
+// UI 函数和控件句柄已在 ssl_ui.h 中声明
 extern volatile LONG g_AcmeBusyFlag;
-extern std::wstring g_SaveDir;
-extern int g_DnsProvider;
-extern std::wstring g_DnsApiId;
-extern std::wstring g_DnsApiSecret;
-extern void LoadDnsConfigForDomain(const std::wstring& domain);
 
 static unsigned ApplyThreadInner() {
     if (InterlockedCompareExchange(&g_AcmeBusyFlag, 1, 0) != 0) {

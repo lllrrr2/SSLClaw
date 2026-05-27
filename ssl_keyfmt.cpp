@@ -7,7 +7,7 @@
 #define szOID_RSA_RSA "1.2.840.113549.1.1.1"
 #endif
 
-// ===== ASN.1 DER 编码辅助 =====
+// ASN.1 DER 编码辅助
 
 // 编码 ASN.1 长度字段，返回字节数
 static int DerLenEncode(size_t len, BYTE* out) {
@@ -61,7 +61,7 @@ static std::vector<BYTE> DerSequence(const std::vector<std::vector<BYTE>>& items
     return r;
 }
 
-// ===== BCRYPT_RSAFULLPRIVATE_BLOB 布局 =====
+// BCRYPT_RSAFULLPRIVATE_BLOB 布局
 // BCRYPT_RSAKEY_BLOB 头 (6 x ULONG)
 // PublicExponent[cbPublicExp]
 // Modulus[cbModulus]
@@ -107,7 +107,7 @@ static bool ParseRsaFullBlob(const std::vector<BYTE>& blob, RsaFullFields& f) {
     return true;
 }
 
-// ===== 公开接口 =====
+// 公开接口
 
 // BCRYPT_RSAFULLPRIVATE_BLOB → PKCS#1 PEM
 // 手动构建 PKCS#1 RSAPrivateKey ASN.1 DER

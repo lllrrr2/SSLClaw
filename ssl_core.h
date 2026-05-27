@@ -83,11 +83,9 @@ std::vector<BYTE> BuildCSR(const std::string& domain, BCRYPT_KEY_HANDLE key,
 // GUID 生成（用于 NCrypt 密钥容器名，避免冲突）
 std::wstring NewGuid();
 
-// 证书链处理：确保 PEM 包含完整链（叶子+中间证书）
-std::string EnsureCertChain(const std::string& certPem);
-
-// 证书吊销
-bool RevokeCertificate(const std::string& domain, const std::string& certPem, const std::string& reason = "");
+// 证书链处理和吊销（预留，未实现）
+// std::string EnsureCertChain(const std::string& certPem);
+// bool RevokeCertificate(const std::string& domain, const std::string& certPem, const std::string& reason = "");
 
 // 全局状态
 extern BCRYPT_KEY_HANDLE g_AccKey;
@@ -109,14 +107,14 @@ extern std::wstring g_WebRoot;
 extern CRITICAL_SECTION g_cs;
 unsigned __stdcall ApplyThread(void* param);
 
-// IIS 原生部署（Certificate Store + 自动绑定 IIS 站点）
-bool DeployToIIS(BCRYPT_KEY_HANDLE dk, const std::string& certPem,
-                 const std::string& domainA, const std::wstring& pfxPath,
-                 std::wstring* outThumbprint = nullptr, std::wstring* outFriendlyName = nullptr);
-bool BindCertToIIS(const std::string& domainA, const std::wstring& thumbprint);
+// IIS 原生部署（预留，未实现，续签流程中使用 DeployRenewalToIIS）
+// bool DeployToIIS(BCRYPT_KEY_HANDLE dk, const std::string& certPem,
+//                  const std::string& domainA, const std::wstring& pfxPath,
+//                  std::wstring* outThumbprint = nullptr, std::wstring* outFriendlyName = nullptr);
+// bool BindCertToIIS(const std::string& domainA, const std::wstring& thumbprint);
 std::wstring GeneratePassword(int len = 24);
 
-// ========== 续签系统 ==========
+// 续签系统
 
 // 续签记录
 struct RenewalRecord {
@@ -142,7 +140,6 @@ struct RenewalRecord {
 };
 
 // 续签记录持久化
-std::wstring GetRenewalIniPath();
 bool LoadRenewalRecords(std::vector<RenewalRecord>& records);
 bool SaveRenewalRecords(const std::vector<RenewalRecord>& records);
 int FindRenewalByDomain(const std::vector<RenewalRecord>& records, const std::wstring& domain);
@@ -181,7 +178,7 @@ bool DeployRenewalToIIS(RenewalRecord& record, BCRYPT_KEY_HANDLE dk, const std::
 // 续签并发控制
 extern std::set<std::wstring> g_RenewingDomains;
 
-// 证书查询（同时扫描文件和 Certificate Store）
+// 证书查询（预留，未实现）
 struct CertInfo {
     std::wstring subject;      // 主题
     std::wstring thumbprint;   // 指纹
@@ -191,16 +188,16 @@ struct CertInfo {
     std::wstring source;       // 来源（文件路径或 Store）
     bool inStore = false;      // 是否在 Certificate Store 中
 };
-std::vector<CertInfo> ScanAllCertificates(const std::wstring& saveDir);
+// std::vector<CertInfo> ScanAllCertificates(const std::wstring& saveDir);
 
 // DNS-01 API 自动化接口
 struct DnsProvider {
     std::wstring name;         // 提供商名称
     int id;                    // 标识符
 };
-std::vector<DnsProvider> GetAvailableDnsProviders();
+// std::vector<DnsProvider> GetAvailableDnsProviders();  // 预留，未实现
 
-// ========== DNS 提供商常量 ==========
+// DNS 提供商常量
 #define DNS_PROVIDER_MANUAL       0
 #define DNS_PROVIDER_ALIYUN       1
 #define DNS_PROVIDER_TENCENT      2
@@ -215,7 +212,7 @@ std::wstring DnsFindZone(int provider, const std::wstring& apiId, const std::wst
     const std::wstring& recordName, std::wstring& outZone, std::wstring& outSubDomain);
 bool DnsVerifyApi(int provider, const std::wstring& apiId, const std::wstring& apiSecret);
 
-// ========== 工具增强 ==========
+// 工具增强
 
 // DPAPI 加密/解密字符串
 std::string ProtectString(const std::string& clearText);

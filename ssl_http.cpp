@@ -170,13 +170,7 @@ bool IsPort80Free() {
 static volatile bool g_TempHttpRun = false;
 static std::string g_TempHttpToken, g_TempHttpKA;
 static CRITICAL_SECTION g_TempHttpCs;
-static volatile LONG g_TempHttpCsInitialized = 0;
-
-static void InitTempHttpCriticalSection() {
-    if (InterlockedCompareExchange(&g_TempHttpCsInitialized, 1, 0) == 0) {
-        InitializeCriticalSection(&g_TempHttpCs);
-    }
-}
+static struct _TempHttpCsInit { _TempHttpCsInit() { InitializeCriticalSection(&g_TempHttpCs); } } _tempHttpCsInit;
 
 static unsigned __stdcall TempHttpServerThread(void*) {
     SOCKET ls = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
@@ -223,8 +217,6 @@ static unsigned __stdcall TempHttpServerThread(void*) {
 
 // 临时服务器对外访问点
 bool StartTempHttpServer(const std::string& token, const std::string& keyAuth) {
-    InitTempHttpCriticalSection();
-    
     EnterCriticalSection(&g_TempHttpCs);
     g_TempHttpToken = token; 
     g_TempHttpKA = keyAuth; 

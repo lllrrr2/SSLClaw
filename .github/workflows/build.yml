@@ -22,6 +22,7 @@ jobs:
       uses: microsoft/setup-msbuild@v2
 
     - name: Build Release x64
+      # GitHub runner 上 VS 版本落后于开发机，使用 v143（开发机用 v145）
       run: msbuild SSLClaw.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /m
 
     - name: Zip Release
