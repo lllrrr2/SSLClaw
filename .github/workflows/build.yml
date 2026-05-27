@@ -32,11 +32,7 @@ jobs:
       if: startsWith(github.ref, 'refs/tags/v')
       uses: softprops/action-gh-release@v2
       with:
-        files: SSLClaw_${{ github.ref_name }}.zip
-        body: |
-          ### v1.1 变更说明
-
-          - 增加正式环境和测试环境切换
-          - 修复续签功能
-          - 统一证书文件命名格式：HTTP-01 和 DNS-01 申请的证书/私钥文件名统一使用域名原格式，不再将 . 替换为 _
-          - 修复此前 HTTP-01 申请时文件名为 example_com.key 而 DNS-01 为 example.com.key 的不一致问题
+        files: |
+          x64/Release/SSLClaw.exe
+          SSLClaw_${{ github.ref_name }}.zip
+        body: "版本1.1.1\n正式/测试环境点击切换（先测试再正式避免acme限速）\n\nDNS API 自动验证（阿里云/腾讯云/Cloudflare）"
