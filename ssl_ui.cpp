@@ -1577,7 +1577,7 @@ LRESULT CALLBACK WndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
             tc.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION | TDF_ENABLE_HYPERLINKS;
             tc.pszWindowTitle = L"关于 SSLClaw";
             tc.pszMainIcon = TD_INFORMATION_ICON;
-            tc.pszMainInstruction = L"SSLClaw v1.3";
+            tc.pszMainInstruction = L"SSLClaw v1.1.1";
             tc.pszContent = L"Windows SSL 证书管理工具\n基于 ACME 协议自动申请和续签 Let's Encrypt 证书\n\n作者:DiskClaw\n<a href=\"https://github.com/DiskClaw/SSLClaw\">https://github.com/DiskClaw/SSLClaw</a>";
             tc.pfCallback = cb;
             TaskDialogIndirect(&tc, NULL, NULL, NULL);
